@@ -1,5 +1,5 @@
 [bindings.kotlin]
-package_name = "de.softvare.ddnnife"
+package_name = "io.github.practical_kc.ddnnife"
 
 [bindings.python]
 cdylib_name = "ddnnife"

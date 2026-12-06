@@ -1,4 +1,4 @@
-package de.softvare.ddnnife
+package io.github.practical_kc.ddnnife
 
 import java.math.BigInteger
 import kotlin.test.Test

@@ -1,35 +1,62 @@
 import com.sun.jna.Platform
 import org.gradle.internal.os.OperatingSystem
 
-group = "de.softvare"
-
-version = "0.11.0"
+val group: String = providers.gradleProperty("group").get()
+val version: String = providers.gradleProperty("version").get()
 
 plugins {
-  java
-  kotlin("jvm") version "2.1.+"
-  id("com.github.johnrengelman.shadow") version "8.+"
+  `java-library`
+  kotlin("jvm") version "2.4.21"
+  id("com.gradleup.shadow") version "8.3.11"
+  id("com.vanniktech.maven.publish") version "0.37.0"
 }
 
 repositories { mavenCentral() }
 
 dependencies {
-  implementation("net.java.dev.jna:jna:5.+")
+  implementation("net.java.dev.jna:jna:5.19.1")
   testImplementation(kotlin("test"))
-  testImplementation("junit:junit:4.+")
 }
 
-buildscript { dependencies { classpath("net.java.dev.jna:jna:5.+") } }
+buildscript { dependencies { classpath("net.java.dev.jna:jna:5.19.1") } }
 
-// Directory structure for generated files.
-val generatedResources = "${layout.buildDirectory.get()}/main/resources"
+mavenPublishing {
+  publishToMavenCentral(automaticRelease = true)
+  signAllPublications()
 
-val singleLibrary = hasProperty("library")
-val multipleLibraries = hasProperty("libraries")
+  coordinates(group, rootProject.name, version)
 
-// When no library oder library folder is passed, we only target the current system and directly use
-// Rust to build the library.
-val onlyCurrent = !singleLibrary && !multipleLibraries
+  pom {
+    name.set(rootProject.name)
+    description.set("A d-DNNF reasoner.")
+    inceptionYear.set("2024")
+    url.set("https://github.com/practical-kc/ddnnife")
+    licenses {
+      license {
+        name.set("The GNU Lesser General Public License, Version 3.0 or later")
+        url.set("https://www.gnu.org/licenses/lgpl-3.0.html")
+        distribution.set("https://www.gnu.org/licenses/lgpl-3.0.txt")
+      }
+    }
+    developers {
+      developer {
+        id.set("SundermannC")
+        name.set("Chico Sundermann")
+        url.set("https://github.com/SundermannC")
+      }
+      developer {
+        id.set("uulm-janbaudisch")
+        name.set("Jan Baudisch")
+        url.set("https://github.com/uulm-janbaudisch")
+      }
+    }
+    scm {
+      url.set("https://github.com/practical-kc/ddnnife")
+      connection.set("scm:git:git://github.com/practical-kc/ddnnife.git")
+      developerConnection.set("scm:git:ssh://git@github.com/practical-kc/ddnnife.git")
+    }
+  }
+}
 
 val resourcePrefix: String =
     if (hasProperty("generatePrefix")) {
@@ -45,7 +72,18 @@ val libraryName: String =
       OperatingSystem.current().getSharedLibraryName("ddnnife")
     }
 
-val libraryDest = "${generatedResources}/${resourcePrefix}"
+val singleLibrary = hasProperty("library")
+val multipleLibraries = hasProperty("libraries")
+
+// When no library oder library folder is passed, we only target the current system
+// and directly use Rust to build the library.
+val onlyCurrent = !singleLibrary && !multipleLibraries
+
+// Directory structure for generated files.
+val nativeDir = layout.buildDirectory.dir("generated/native").get()
+val bindingsDir = layout.buildDirectory.dir("generated/bindings").get()
+
+val libraryDest = "${nativeDir}/${resourcePrefix}"
 
 var librariesPath = ""
 
@@ -69,6 +107,15 @@ val bindgen =
       listOf("cargo", "run", "--bin", "uniffi-bindgen")
     }
 
+// Build the Rust library in case no path to libraries was given.
+if (onlyCurrent) {
+  tasks.register<Exec>("buildRust") {
+    group = "Build"
+    description = "Compiles the Rust library."
+    commandLine("cargo", "build", "--release", "--package", "ddnnife_ffi")
+  }
+}
+
 tasks.register<Copy>("nativeLibrary") {
   group = "Build"
   description = "Copies the native library."
@@ -80,21 +127,14 @@ tasks.register<Copy>("nativeLibrary") {
 
   if (multipleLibraries) {
     from(librariesPath)
-    into(generatedResources)
-  }
-}
-
-tasks.processResources { dependsOn("nativeLibrary") }
-
-// Skip building the Rust library in case its path was given.
-if (onlyCurrent) {
-  tasks.register<Exec>("buildRust") {
-    group = "Build"
-    description = "Compiles the Rust crate."
-    commandLine("cargo", "build", "--release", "--package", "ddnnife_ffi")
+    into(nativeDir)
   }
 
-  tasks.named("nativeLibrary") { dependsOn("buildRust") }
+  outputs.dir(nativeDir)
+
+  if (onlyCurrent) {
+    dependsOn("buildRust")
+  }
 }
 
 tasks.register<Exec>("generateBindings") {
@@ -106,17 +146,27 @@ tasks.register<Exec>("generateBindings") {
       "--language",
       "kotlin",
       "--out-dir",
-      "${layout.projectDirectory}/src/main/kotlin",
+      "$bindingsDir",
       "--library",
       "${libraryDest}/${libraryName}",
       "--metadata-no-deps",
       "--no-format",
   )
 
+  outputs.dir(bindingsDir)
+  dependsOn("nativeLibrary")
+}
+
+tasks.processResources {
+  from(nativeDir)
   dependsOn("nativeLibrary")
 }
 
 tasks.compileKotlin { dependsOn("generateBindings") }
+
+tasks.matching { it.name == "sourcesJar" }.configureEach { dependsOn("generateBindings") }
+
+sourceSets.main { kotlin.srcDir(bindingsDir) }
 
 tasks.test {
   useJUnitPlatform()
@@ -126,5 +176,3 @@ tasks.test {
     showStandardStreams = true
   }
 }
-
-sourceSets { main { resources { srcDir(generatedResources) } } }

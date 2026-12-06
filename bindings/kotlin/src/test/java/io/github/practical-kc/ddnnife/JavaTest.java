@@ -1,6 +1,6 @@
-package de.softvare.ddnnife;
+package io.github.practical_kc.ddnnife;
 
-import static de.softvare.ddnnife.JavaUtils.*;
+import static io.github.practical_kc.ddnnife.JavaUtils.*;
 import static java.util.Collections.emptyList;
 import static org.junit.jupiter.api.Assertions.*;
 
