@@ -2,7 +2,7 @@
 
 // This files contains code for the Kotlin -> Java interop.
 
-package de.softvare.ddnnife
+package io.github.practical_kc.ddnnife
 
 /**
  * Loads a d-DNNF from file.
@@ -89,23 +89,23 @@ class DdnnifeConfig {
   companion object {
     @JvmStatic
     fun setDeterministic(enable: Boolean) {
-      return de.softvare.ddnnife.setDeterministic(enable)
+      return io.github.practical_kc.ddnnife.setDeterministic(enable)
     }
 
     @JvmStatic
     fun isDeterministic(): Boolean {
-      return de.softvare.ddnnife.isDeterministic()
+      return io.github.practical_kc.ddnnife.isDeterministic()
     }
 
     @JvmStatic
     fun setSeed(seed: Long) {
       require(seed >= 0) { "Seed must be positive." }
-      return de.softvare.ddnnife.setSeed(seed.toULong())
+      return io.github.practical_kc.ddnnife.setSeed(seed.toULong())
     }
 
     @JvmStatic
     fun getSeed(): Long? {
-      return de.softvare.ddnnife.getSeed()?.toLong()
+      return io.github.practical_kc.ddnnife.getSeed()?.toLong()
     }
   }
 }

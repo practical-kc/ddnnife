@@ -205,6 +205,33 @@ jobs:
           name: ddnnife-kotlin
           path: result
 
+  Koltin-Publish:
+    needs: [Kotlin]
+    runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Nix
+        uses: cachix/install-nix-action@v32.1.0
+      - name: Cache
+        uses: cachix/cachix-action@v18
+        with:
+          name: ${{ vars.CACHIX_NAME }}
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - name: Download
+        uses: actions/download-artifact@v8.0.2
+        with:
+          path: nix/libddnnife
+          pattern: libddnnife-*
+          merge-multiple: true
+      - name: Publish
+        env:
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_CENTRAL_KEY }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ vars.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: nix run .#kotlinPublish
+
   Python:
     needs: [Check]
     strategy:
