@@ -115,20 +115,22 @@ jobs:
             flake:
               kotlin: kotlin
               library: libddnnife
-          - standalone: true
-            suffix: -musl
+          - artifactPrefix: musl-
             double:
               nix: aarch64-linux
+              jvm: linux-aarch64
             runner: ubuntu-24.04-arm
             flake:
               kotlin: kotlin-musl
-          - standalone: true
-            suffix: -musl
+              library: libddnnife-musl
+          - artifactPrefix: musl-
             double:
               nix: x86_64-linux
+              jvm: linux-x86-64
             runner: ubuntu-latest
             flake:
               kotlin: kotlin-musl
+              library: libddnnife-musl
           - double:
               nix: aarch64-darwin
               jvm: darwin-aarch64
@@ -157,28 +159,27 @@ jobs:
       - name: Build
         run: nix build -L .#${{ matrix.target.flake.kotlin }}
       - name: Export
-        if: ${{ !matrix.target.standalone }}
         run: |
           nix build -L .#${{ matrix.target.flake.library }}
           mkdir -p ${{ runner.temp }}/libddnnife
           cp -rL result/lib ${{ runner.temp }}/libddnnife/${{ matrix.target.double.jvm }}
       - name: Upload
-        if: ${{ !matrix.target.standalone }}
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: libddnnife-${{ matrix.target.double.nix }}
+          name: ${{ matrix.target.artifactPrefix }}libddnnife-${{ matrix.target.double.nix }}
           path: ${{ runner.temp }}/libddnnife
-      - name: Upload
-        if: matrix.target.standalone
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: ddnnife-kotlin-${{ matrix.target.double.nix }}${{ matrix.target.suffix }}
-          path: result
 
-  Kotlin-Package:
-    if: ${{ github.ref == 'refs/heads/main' || github.ref_type == 'tag' }}
+  Koltin-Publish:
     needs: [Kotlin]
+    strategy:
+      matrix:
+        target:
+          - libc: ""
+            artifactPrefix: ""
+          - libc: musl
+            artifactPrefix: musl-
     runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -193,17 +194,15 @@ jobs:
         uses: actions/download-artifact@v8.0.2
         with:
           path: nix/libddnnife
-          pattern: libddnnife-*
+          pattern: ${{ matrix.target.artifactPrefix }}libddnnife-*
           merge-multiple: true
-      - name: Build
-        run: |
-          git add nix/libddnnife
-          nix build -L .#kotlin-bundled
-      - name: Upload
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: ddnnife-kotlin
-          path: result
+      - name: Publish
+        env:
+          ORG_GRADLE_PROJECT_libc: ${{ matrix.target.libc }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_CENTRAL_KEY }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ vars.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: nix run .#kotlinPublish
 
   Python:
     needs: [Check]

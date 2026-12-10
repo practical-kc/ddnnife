@@ -166,6 +166,25 @@
           deny = pkgs.callPackage ./nix/ddnnife.nix (defaultAttrs // { deny = true; });
         }
       );
+      apps = lib.genAttrs systems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          pkgsSelf = self.packages.${system};
+        in
+        {
+          kotlinPublish = {
+            type = "app";
+            program = "${pkgs.writeShellScript "kotlin-publish" ''
+              ${lib.getExe pkgs.gradle} \
+                --project-dir=bindings/kotlin \
+                -Pbindgen=${pkgsSelf.bindgen}/bin/uniffi-bindgen \
+                -Plibraries=../../nix/libddnnife \
+                publishToMavenCentral
+            ''}";
+          };
+        }
+      );
     };
   nixConfig = {
     extra-substituters = [ "https://practical-kc.cachix.org" ];
