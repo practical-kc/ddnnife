@@ -18,19 +18,6 @@
   maturin,
 }:
 let
-  # The default MinGW GCC in Nix comes with mcfgthreads which seems to be unable
-  # to produce static Rust binaries with C dependencies.
-  cc-windows = buildPackages.wrapCC (
-    buildPackages.gcc-unwrapped.override ({
-      threadsCross = {
-        model = "win32";
-        package = null;
-      };
-    })
-  );
-
-  cc = if stdenv.targetPlatform.isWindows then cc-windows else stdenv.cc;
-
   dynamicMusl = stdenv.targetPlatform.isMusl && !stdenv.targetPlatform.isStatic;
 
   target = stdenv.targetPlatform.rust.rustcTarget;
@@ -97,13 +84,10 @@ let
     strictDeps = true;
 
     CARGO_BUILD_TARGET = target;
-    TARGET_CC = lib.getExe cc;
 
     doCheck = test;
   }
   // lib.optionalAttrs stdenv.targetPlatform.isWindows {
-    depsBuildBuild = [ cc ];
-
     CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUNNER = (
       buildPackages.writeShellScript "wine-wrapped" ''
         export WINEPREFIX=''$(mktemp -d)

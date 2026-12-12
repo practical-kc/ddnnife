@@ -45,7 +45,7 @@
           # Shorthands for different package sets.
           pkgs = nixpkgs.legacyPackages.${system};
           pkgsStatic = pkgs.pkgsStatic;
-          pkgsWindows = pkgs.pkgsCross.mingwW64;
+          pkgsWindows = pkgs.pkgsCross.mingw-ucrt-x86_64;
           pkgsSelf = self.packages.${system};
           pkgsMusl = pkgs.pkgsCross.musl64;
 
