@@ -16,11 +16,15 @@
   stdenv,
   buildPackages,
   maturin,
+  windowsStaticCC ? null,
 }:
 let
   dynamicMusl = stdenv.targetPlatform.isMusl && !stdenv.targetPlatform.isStatic;
 
   target = stdenv.targetPlatform.rust.rustcTarget;
+
+  cc =
+    if stdenv.targetPlatform.isWindows && component == "ddnnife" then windowsStaticCC else stdenv.cc;
 
   toolchain =
     pkgs:
@@ -84,7 +88,7 @@ let
     strictDeps = true;
 
     CARGO_BUILD_TARGET = target;
-    TARGET_CC = lib.getExe stdenv.cc;
+    TARGET_CC = lib.getExe cc;
 
     doCheck = test;
   }

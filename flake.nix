@@ -45,9 +45,14 @@
           # Shorthands for different package sets.
           pkgs = nixpkgs.legacyPackages.${system};
           pkgsStatic = pkgs.pkgsStatic;
-          pkgsWindows = pkgs.pkgsCross.mingw-ucrt-x86_64;
           pkgsSelf = self.packages.${system};
           pkgsMusl = pkgs.pkgsCross.musl64;
+          pkgsWindows = pkgs.pkgsCross.mingw-msvcrt-x86_64;
+
+          windowsStaticCC =
+            (pkgsWindows.appendOverlays [
+              (final: prev: { threads = null; })
+            ]).stdenv.cc;
 
           rustAttrs = {
             inherit crane;
@@ -80,7 +85,9 @@
 
           ddnnife = pkgs.callPackage ./nix/ddnnife.nix defaultAttrs;
           ddnnife-static = pkgsStatic.callPackage ./nix/ddnnife.nix (defaultAttrs // { cranePkgs = pkgs; });
-          ddnnife-windows = pkgsWindows.callPackage ./nix/ddnnife.nix defaultAttrs;
+          ddnnife-windows = pkgsWindows.callPackage ./nix/ddnnife.nix (
+            defaultAttrs // { inherit windowsStaticCC; }
+          );
 
           libddnnife = pkgs.callPackage ./nix/ddnnife.nix libAttrs;
           libddnnife-musl = pkgsMusl.callPackage ./nix/ddnnife.nix libAttrs;
