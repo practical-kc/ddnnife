@@ -84,6 +84,7 @@ let
     strictDeps = true;
 
     CARGO_BUILD_TARGET = target;
+    TARGET_CC = lib.getExe stdenv.cc;
 
     doCheck = test;
   }
