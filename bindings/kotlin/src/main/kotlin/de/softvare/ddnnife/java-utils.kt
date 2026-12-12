@@ -40,11 +40,10 @@ fun atomicSets(
     assumptions: List<Int>,
     cross: Boolean,
 ): List<List<Short>> {
-  val candidatesUInt =
-      candidates?.map { candidate ->
-        require(candidate >= 0) { "Candidates must be positive." }
-        candidate.toUInt()
-      }
+  val candidatesUInt = candidates?.map { candidate ->
+    require(candidate >= 0) { "Candidates must be positive." }
+    candidate.toUInt()
+  }
 
   return ddnnf.atomicSets(candidatesUInt, assumptions, cross)
 }
