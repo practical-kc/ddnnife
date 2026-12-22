@@ -1,6 +1,7 @@
 [workspace]
 members = [
   "ddnnife",
+  "ddnnife_bdnnf",
   "ddnnife_bindgen",
   "ddnnife_cli",
   "ddnnife_cnf",
@@ -8,12 +9,13 @@ members = [
   "ddnnife_ffi",
 ]
 
-resolver = "2"
+resolver = "3"
 
 [workspace.dependencies]
 bimap = "0.6"
 bitvec = "1"
 clap = { version = "4", features = ["derive"] }
+crc32c = "0.6"
 criterion = "0.8"
 csv = "1"
 ddnnife = { path = "ddnnife", version = "0.11" }
@@ -34,7 +36,9 @@ regex = "1"
 serde = "1"
 serde_json = "1"
 streaming-iterator = "0.1"
+thiserror = "2"
 uniffi = { version = "0.31" }
+zstd = { version = "0.14", features = ["pkg-config"] }
 
 [profile.release]
 lto = true

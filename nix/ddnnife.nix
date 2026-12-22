@@ -16,6 +16,7 @@
   stdenv,
   buildPackages,
   maturin,
+  zstd,
 }:
 let
   # The default MinGW GCC in Nix comes with mcfgthreads which seems to be unable
@@ -95,6 +96,10 @@ let
 
     inherit src;
     strictDeps = true;
+
+    buildInputs = [
+      zstd.dev
+    ];
 
     CARGO_BUILD_TARGET = target;
     TARGET_CC = lib.getExe cc;

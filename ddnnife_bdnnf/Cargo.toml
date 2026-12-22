@@ -1,0 +1,18 @@
+[package]
+name = "ddnnife_bdnnf"
+description = "Parser for the BDNNF binary d-DNNF format."
+version = "0.1.0"
+repository = "https://github.com/practical-kc/ddnnife"
+edition = "2024"
+license = "LGPL-3.0-or-later"
+workspace = ".."
+
+[dependencies]
+crc32c = { workspace = true }
+ddnnife = { workspace = true }
+num = { workspace = true }
+thiserror = { workspace = true }
+zstd = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }

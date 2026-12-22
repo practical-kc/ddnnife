@@ -4,13 +4,13 @@ use std::fmt::{Display, Formatter};
 /// Represents all types of Nodes with its different parts
 #[derive(Debug, Clone, PartialEq)]
 pub struct Node {
-    pub(crate) marker: bool,
+    pub marker: bool,
     /// The cardinality of the node for the cardinality of a feature model
     pub count: BigUint,
     /// The cardinality during the different queries
     pub temp: BigUint,
     /// Every node excpet the root has (multiple) parent nodes
-    pub(crate) parents: Vec<usize>,
+    pub parents: Vec<usize>,
     /// the different kinds of nodes with its additional fields
     pub ntype: NodeType,
 }

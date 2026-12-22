@@ -1,7 +1,7 @@
 [licenses]
 allow = [
   "Apache-2.0",
-  "BSD-3-Clause",
+  "Apache-2.0 WITH LLVM-exception",
   "BSL-1.0",
   "LGPL-3.0-or-later",
   "MIT",
