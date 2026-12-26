@@ -21,7 +21,7 @@ ddnnife_cnf = { path = "ddnnife_cnf", version = "0.1" }
 file_diff = "1"
 itertools = "0.16"
 log = "0.4"
-mimalloc = "0.1"
+mimalloc = "3.0"
 nom = "8"
 nom_permutation = "1"
 num = "0.4"
